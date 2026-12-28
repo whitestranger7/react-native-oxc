@@ -7463,6 +7463,7 @@ __metadata:
     react-native-builder-bob: ^0.30.0
     typescript: ^5.2.2
   peerDependencies:
+    metro-resolver: ^0.80.10
     oxc-resolver: ^1
   languageName: unknown
   linkType: soft
