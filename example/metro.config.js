@@ -1,5 +1,5 @@
 const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
-const { createOxcResolver } = require('..'); // react-native—oxc
+const { createOxcResolver } = require('..');
 
 /**
  * Metro configuration
