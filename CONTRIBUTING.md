@@ -1,95 +1,38 @@
 # Contributing
 
-Contributions are always welcome, no matter how large or small!
+Please read the [code of conduct](CODE_OF_CONDUCT.md). The root workspace contains the Metro adapter. The [example workspace](example/README.md) contains the React Native app.
 
-We want this community to be friendly and respectful to each other. Please follow it in all your interactions with the project. Before contributing, please read the [code of conduct](./CODE_OF_CONDUCT.md).
+## Set up the baseline
 
-## Development workflow
-
-This project is a monorepo managed using [Yarn workspaces](https://yarnpkg.com/features/workspaces). It contains the following packages:
-
-- The library package in the root directory.
-- An example app in the `example/` directory.
-
-To get started with the project, run `yarn` in the root directory to install the required dependencies for each package:
+Use the Node version in [.node-version](.node-version) to reproduce the current baseline. Run these commands from the repository root. Corepack selects Yarn 3.6.1.
 
 ```sh
-yarn
+corepack enable
+yarn install --immutable
+yarn prepare
 ```
 
-> Since the project relies on Yarn workspaces, you cannot use [`npm`](https://github.com/npm/cli) for development.
+The example's Metro config loads the built library from the repository root. After editing `src/`, run `yarn prepare` again and restart Metro. App-only edits can use Fast Refresh.
 
-The [example app](/example/) demonstrates usage of the library. You need to run it to test any changes you make.
+## Run the checks
 
-It is configured to use the local version of the library, so any changes you make to the library's source code will be reflected in the example app. Changes to the library's JavaScript code will be reflected in the example app without a rebuild, but native code changes will require a rebuild of the example app.
+| Command | What it checks |
+| --- | --- |
+| `yarn lint` | ESLint and Prettier rules. Use `yarn lint --fix` for automatic fixes. |
+| `yarn typecheck` | Library types. |
+| `yarn typecheck:example` | Example types and aliases. |
+| `yarn test` | Rebuilds the library and compares resolver results with Metro using temporary files. |
+| `yarn test:package` | Rebuilds and packs the library, then installs it into two temporary npm projects with minimum and latest matching peers. |
+| `yarn example bundle` | Checks both production JS bundles. Run `yarn example bundle:android` or `yarn example bundle:ios` for one platform. |
 
-You can use various commands from the root directory to work with the project.
+Run these commands sequentially. Both test commands rebuild the same output directory. The package checks require npm and registry access. They exercise CommonJS, ESM and strict TypeScript with NodeNext and Bundler resolution. They install the Metro host and ambient types explicitly, with lifecycle scripts disabled.
 
-To start the packager:
+Tests marked `known gap` assert the observed results from both Metro and Oxc. A passing test records a difference that still needs a fix. When resolving a gap, update the assertion to require the correct result and remove the marker.
 
-```sh
-yarn example start
-```
+## Try the app
 
-To run the example app on Android:
+Run `yarn example start`, then `yarn example android` or `yarn example ios` in a second terminal. Follow the [native setup and smoke checks](example/README.md) for platform prerequisites and expected output. Check both platforms for resolver changes.
 
-```sh
-yarn example android
-```
+## Send a pull request
 
-To run the example app on iOS:
-
-```sh
-yarn example ios
-```
-
-Make sure your code passes TypeScript and ESLint. Run the following to verify:
-
-```sh
-yarn typecheck
-yarn lint
-```
-
-To fix formatting errors, run the following:
-
-```sh
-yarn lint --fix
-```
-
-Remember to add tests for your change in the example if possible. Test it by running the metro bundler with:
-
-```sh
-yarn example bundle
-```
-
-### Linting and tests
-
-[ESLint](https://eslint.org/), [Prettier](https://prettier.io/), [TypeScript](https://www.typescriptlang.org/)
-
-We use [TypeScript](https://www.typescriptlang.org/) for type checking, [ESLint](https://eslint.org/) with [Prettier](https://prettier.io/) for linting and formatting the code.
-
-Our pre-commit hooks verify that the linter pass when committing.
-
-### Scripts
-
-The `package.json` file contains various scripts for common tasks:
-
-- `yarn`: setup project by installing dependencies.
-- `yarn typecheck`: type-check files with TypeScript.
-- `yarn lint`: lint files with ESLint.
-- `yarn example start`: start the Metro server for the example app.
-- `yarn example android`: run the example app on Android.
-- `yarn example ios`: run the example app on iOS.
-- `yarn example bundle`: bundle the example app.
-
-### Sending a pull request
-
-> **Working on your first pull request?** You can learn how from this _free_ series: [How to Contribute to an Open Source Project on GitHub](https://app.egghead.io/playlists/how-to-contribute-to-an-open-source-project-on-github).
-
-When you're sending a pull request:
-
-- Prefer small pull requests focused on one change.
-- Verify that linters and tests are passing.
-- Review the documentation to make sure it looks good.
-- Follow the pull request template when opening a pull request.
-- For pull requests that change the API or implementation, discuss with maintainers first by opening an issue.
+For the [v1 roadmap](ROADMAP.md), open one pull request per milestone against `v1` in the fork. Keep distinct changes in separate commits, include test results and disclose any platform workarounds. Wait for review before merging. The completed v1 branch will be proposed upstream separately. No package is published from the fork.

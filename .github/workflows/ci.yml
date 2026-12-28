@@ -3,12 +3,17 @@ on:
   push:
     branches:
       - master
+      - v1
   pull_request:
     branches:
       - master
+      - v1
   merge_group:
     types:
       - checks_requested
+
+permissions:
+  contents: read
 
 jobs:
   lint:
@@ -23,8 +28,11 @@ jobs:
       - name: Lint files
         run: yarn lint
 
-      - name: Typecheck files
+      - name: Typecheck library
         run: yarn typecheck
+
+      - name: Typecheck example
+        run: yarn typecheck:example
 
   build-library:
     runs-on: ubuntu-latest
@@ -35,8 +43,11 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
 
-      - name: Build package
-        run: yarn prepare
+      - name: Build and compare resolver behavior with Metro
+        run: yarn test
+
+      - name: Test the tarball in isolated npm consumers
+        run: yarn test:package
 
   bundle:
     runs-on: ubuntu-latest
@@ -50,6 +61,8 @@ jobs:
       - name: Build package
         run: yarn prepare
 
-      - name: Build example for iOS
-        run: |
-          yarn example bundle
+      - name: Verify Android bundle and assets
+        run: yarn example bundle:android
+
+      - name: Verify iOS bundle and assets
+        run: yarn example bundle:ios

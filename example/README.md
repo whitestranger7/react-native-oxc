@@ -1,79 +1,52 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# React Native resolver example
 
-# Getting Started
+This app imports a platform-specific component, a TypeScript alias and a PNG logo. The generic component displays a failure label if the platform selection is wrong.
 
->**Note**: Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/environment-setup) instructions till "Creating a new application" step, before proceeding.
+## Verify the bundles
 
-## Step 1: Start the Metro Server
+Complete the [workspace setup](../CONTRIBUTING.md#set-up-the-baseline) first. From the repository root, run the library build before starting the example.
 
-First, you will need to start **Metro**, the JavaScript _bundler_ that ships _with_ React Native.
-
-To start Metro, run the following command from the _root_ of your React Native project:
-
-```bash
-# using npm
-npm start
-
-# OR using Yarn
-yarn start
+```sh
+yarn prepare
+yarn example bundle:android
+yarn example bundle:ios
 ```
 
-## Step 2: Start your Application
+`yarn example bundle` runs both checks. Each builds a production JS bundle, reads its source map and checks that only the requested platform component and the alias target are present. A temporary entry point loads the real app and adds a 1x/2x image pair. The check compares both copies and the app logo with their source files. Inspect the results under `example/build/bundles/<platform>/`. The extra images are only used by these checks.
 
-Let Metro Bundler run in its _own_ terminal. Open a _new_ terminal from the _root_ of your React Native project. Run the following command to start your _Android_ or _iOS_ app:
+## Launch the app
 
-### For Android
+Use JDK 17 and the Android SDK for Android. For iOS, use macOS with Xcode and CocoaPods. From `example/`, run `bundle install` and `bundle exec pod install --project-directory=ios`. Check that `ios/.xcode.env.local` points to a working Node executable. This baseline tracks an old machine-specific path. Keep any local replacement out of commits.
 
-```bash
-# using npm
-npm run android
+From the repository root, start Metro with `yarn example start`. In another terminal run `yarn example android` or `yarn example ios`. After changing the library, rerun `yarn prepare` and restart Metro.
 
-# OR using Yarn
-yarn android
+| Check | Android | iOS |
+| --- | --- | --- |
+| Image and title | Logo and `react-native-oxc` | Logo and `react-native-oxc` |
+| Platform | `PlatformSpecific: ✅ Android` | `PlatformSpecific: ✅ iOS` |
+| Alias | `TSConfigAlias: ✅ resolved` | `TSConfigAlias: ✅ resolved` |
+
+A fallback label, missing image or missing alias fails the smoke check. For a release check, stop Metro and launch a release build so it uses the embedded Hermes bundle.
+
+### Baseline release checks
+
+The React Native 0.75.2 native projects predate current SDKs. These commands reproduce the arm64 emulator and simulator builds from `example/` after installing the dependencies above. Set `SIMULATOR_UDID` to an available iPhone simulator.
+
+```sh
+(cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a)
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+adb shell am start -n oxc.example/.MainActivity
 ```
 
-### For iOS
+On an Android API 37 emulator with 16 KB pages the app required compatibility mode. This run does not establish native 16 KB support.
 
-```bash
-# using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+```sh
+(cd ios && xcodebuild -workspace OxcExample.xcworkspace -scheme OxcExample \
+  -configuration Release -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+  -derivedDataPath ../build/ios IPHONEOS_DEPLOYMENT_TARGET=15.1 \
+  CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES build)
+xcrun simctl install "$SIMULATOR_UDID" build/ios/Build/Products/Release-iphonesimulator/OxcExample.app
+xcrun simctl launch "$SIMULATOR_UDID" oxc.example
 ```
 
-If everything is set up _correctly_, you should see your new app running in your _Android Emulator_ or _iOS Simulator_ shortly provided you have set up your emulator/simulator correctly.
-
-This is one way to run your app — you can also run it directly from within Android Studio and Xcode respectively.
-
-## Step 3: Modifying your App
-
-Now that you have successfully run the app, let's modify it.
-
-1. Open `App.tsx` in your text editor of choice and edit some lines.
-2. For **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Developer Menu** (<kbd>Ctrl</kbd> + <kbd>M</kbd> (on Window and Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (on macOS)) to see your changes!
-
-   For **iOS**: Hit <kbd>Cmd ⌘</kbd> + <kbd>R</kbd> in your iOS Simulator to reload the app and see your changes!
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [Introduction to React Native](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you can't get this to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Use a booted simulator for the launch. Xcode 27.3 required the temporary deployment-target override above. The [native project upgrade](../ROADMAP.md#03-upgrade-the-toolchain-and-example) is scheduled for 0.3.

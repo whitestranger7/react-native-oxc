@@ -2,7 +2,7 @@
   "name": "react-native-oxc",
   "version": "0.1.0",
   "description": "10x your react-native builds with OXC",
-  "source": "./src/index.tsx",
+  "source": "./src/index.ts",
   "main": "./lib/commonjs/index.js",
   "module": "./lib/module/index.js",
   "exports": {
@@ -27,7 +27,10 @@
   ],
   "scripts": {
     "example": "yarn workspace react-native-oxc-example",
+    "test": "yarn prepare && node --test test/resolver.test.js",
+    "test:package": "yarn prepare && node --test test/consumer.test.js",
     "typecheck": "tsc",
+    "typecheck:example": "tsc --project example",
     "lint": "eslint \"**/*.{js,ts,tsx}\"",
     "prepare": "bob build"
   },
@@ -63,6 +66,7 @@
     "typescript": "^5.2.2"
   },
   "peerDependencies": {
+    "metro-resolver": "^0.80.10",
     "oxc-resolver": "^1"
   },
   "workspaces": [
@@ -91,7 +95,10 @@
   },
   "eslintIgnore": [
     "node_modules/",
-    "lib/"
+    "lib/",
+    "build/",
+    "example/ios/Pods/",
+    "example/vendor/"
   ],
   "prettier": {
     "quoteProps": "consistent",
