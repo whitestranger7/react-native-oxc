@@ -27,6 +27,7 @@
   ],
   "scripts": {
     "example": "yarn workspace react-native-oxc-example",
+    "test": "yarn prepare && node --test test/resolver.test.js",
     "typecheck": "tsc",
     "lint": "eslint \"**/*.{js,ts,tsx}\"",
     "prepare": "bob build"
