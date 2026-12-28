@@ -1,7 +1,7 @@
 {
   "name": "react-native-oxc",
   "version": "0.1.0",
-  "description": "A Metro resolver for React Native with Oxc and TypeScript path alias support",
+  "description": "10x your react-native builds with OXC",
   "source": "./src/index.ts",
   "main": "./lib/commonjs/index.js",
   "module": "./lib/module/index.js",
